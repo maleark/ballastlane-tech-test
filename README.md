@@ -1,0 +1,82 @@
+# IT Equipment Inventory — Full Stack .NET Technical Assessment
+
+## 1. Project Overview & User Story
+
+This project is a full-stack IT Equipment Inventory management system built with **.NET 10 (ASP.NET Core Web API)** and a modern frontend, following **Clean Architecture** principles and **Test-Driven Development (TDD)** without using Entity Framework, Dapper, or MediatR.
+
+### User Story
+> **As an** authenticated IT administrator,  
+> **I want to** securely log in and manage the company's equipment inventory (create, view, update status/assignment, and delete assets),  
+> **So that** I can maintain accurate, up-to-date visibility of all hardware assets.
+
+### Core Business Rules
+- **Unique Asset Tag:** Two equipment items cannot share the same `AssetTag` (case-insensitive, normalized to uppercase).
+- **Required Fields:** `AssetTag`, `Name`, and `Category` are mandatory.
+- **Controlled Lifecycle Status:** Equipment status must be one of `Available`, `Assigned`, `Maintenance`, or `Retired`.
+- **Assignment Consistency:** An item marked as `Assigned` must specify `AssignedTo`; moving an item to `Available` automatically clears `AssignedTo`.
+
+---
+
+## 2. Architecture & Solution Structure
+
+The backend follows **Clean Architecture** (Dependency Rule: inner layers have zero knowledge of outer layers) with two decoupled Web APIs sharing stateless JWT authentication:
+
+```mermaid
+flowchart TB
+    FE[Frontend SPA] -->|Register / Login / Public & Protected Status| AUTH[Auth.Api]
+    FE -->|CRUD Operations + Bearer JWT| INV[Inventory.Api]
+
+    AUTH --> APP[Application Layer<br/>Services, Validations, DTOs, Interfaces]
+    INV --> APP
+    AUTH --> INFRA[Infrastructure Layer<br/>Pure ADO.NET Repositories & Seeder]
+    INV --> INFRA
+
+    APP --> DOM[Domain Layer<br/>Entities & Enums]
+    INFRA --> APP
+    INFRA --> DOM
+    INFRA -->|Microsoft.Data.Sqlite| DB[(SQLite Database<br/>Users & Equipment)]
+```
+
+### Repository Layout
+- `/README.md` — Project overview, thought process, architecture, and setup guide.
+- `/GENAI.md` — Generative AI task management API exercise and critical code review.
+- `/backend/` — `.NET 10` solution (`Domain`, `Application`, `Infrastructure`, `Auth.Api`, `Inventory.Api`, `UnitTests`).
+- `/frontend/` — Responsive web client *(in progress)*.
+
+---
+
+## 3. Thought Process & Architectural Decisions
+
+| Area | Decision | Rationale & Trade-offs |
+| :--- | :--- | :--- |
+| **Data Persistence** | **SQLite + Pure ADO.NET** (`Microsoft.Data.Sqlite`) | Complies with the no-EF / no-Dapper constraint while demonstrating parameterized SQL, manual `DbDataReader` mapping, and SQL Injection prevention. Zero external setup or exposed cloud credentials in a public repo. *Trade-off:* Not meant for high-concurrency production writes, but swappable via repository interfaces. |
+| **API Style** | **Controller-based Web API** | Aligns directly with the ASP.NET Web API requirement, keeps HTTP concerns strictly separated from business logic, and simplifies constructor-injected unit testing. |
+| **Service Split** | **Two Web APIs** (`Auth.Api` & `Inventory.Api`) | Fulfils the explicit requirement for a second user/auth API. Both share stateless JWT Bearer validation so services remain decoupled. |
+| **Business Orchestration** | **Explicit Services** (No MediatR) | Keeps use cases readable, traceable, and lightweight through standard Dependency Injection without mediator indirection. |
+| **Security & Dependencies** | **Pinned `.NET 10` packages + BCrypt** | Resolved transitive vulnerability (`NU1903` in `Microsoft.OpenApi`) by pinning compatible `10.0.*` packages. Passwords are salted and hashed with BCrypt. |
+
+---
+
+## 4. Getting Started *(To be completed as layers are built)*
+
+### Prerequisites
+- .NET 10 SDK
+- Node.js (LTS)
+
+### Running the Backend
+*(Commands and ports for `Auth.Api` and `Inventory.Api` will be added once configured.)*
+
+### Running Unit Tests
+```bash
+cd backend
+dotnet test
+```
+
+### Demo Credentials & Seeded Data
+*(Seeded demo user and sample equipment records will be documented once the initializer is implemented.)*
+
+---
+
+## 5. Generative AI Exercise
+
+The full prompt engineering workflow, generated API sample, and critical code review for the Task Management RESTful API are documented in [GENAI.md](./GENAI.md) at the repository root.
