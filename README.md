@@ -57,6 +57,8 @@ flowchart TB
 | **DTOs & Mapping** | **C# `record` DTOs + Manual Mapping** | Immutable contracts prevent over-posting (e.g., injecting roles during registration) and avoid third-party mapping overhead. |
 | **TDD & Isolation** | **xUnit + Moq (Test Doubles)** | Business logic is tested in complete isolation from SQLite, BCrypt, and JWT generation via injected interfaces (`IEquipmentRepository`, `IPasswordHasher`, `ITokenGenerator`), ensuring fast, deterministic feedback. |
 | **Security & Dependencies** | **Pinned `.NET 10` packages + BCrypt** | Resolved transitive vulnerability (`NU1903` in `Microsoft.OpenApi`) by pinning compatible `10.0.*` packages. Passwords are salted and hashed with BCrypt. |
+| **ADO.NET & SQL Safety** | **Parameterized `SqliteCommand` + Manual `DbDataReader`** | Every query uses bound parameters to eliminate SQL Injection risks, explicit `DBNull` handling, ISO-8601 UTC timestamps, and `await using` scopes for deterministic resource disposal. |
+| **Data Layer Testing** | **Shared In-Memory SQLite (`Mode=Memory;Cache=Shared`)** | Repository tests run against real SQLite SQL execution in memory without touching disk, verifying actual queries, constraints, and mappings fast and deterministically. |
 
 ---
 
@@ -76,8 +78,9 @@ dotnet test
 ```
 
 ### Demo Credentials & Seeded Data
-*(Seeded demo user and sample equipment records will be documented once the initializer is implemented.)*
-
+On first startup, `DatabaseInitializer` automatically creates the SQLite schema and seeds sample data if the tables are empty:
+- **Demo Admin User:** `admin@demo.com` / `Demo123!`
+- **Seeded Equipment:** 4 IT assets (`LT-1001`, `LT-1002`, `MN-2001`, `DK-3001`) across `Available`, `Assigned`, and `Maintenance` states.
 ---
 
 ## 5. Generative AI Exercise
