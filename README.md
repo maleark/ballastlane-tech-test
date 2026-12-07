@@ -53,6 +53,9 @@ flowchart TB
 | **API Style** | **Controller-based Web API** | Aligns directly with the ASP.NET Web API requirement, keeps HTTP concerns strictly separated from business logic, and simplifies constructor-injected unit testing. |
 | **Service Split** | **Two Web APIs** (`Auth.Api` & `Inventory.Api`) | Fulfils the explicit requirement for a second user/auth API. Both share stateless JWT Bearer validation so services remain decoupled. |
 | **Business Orchestration** | **Explicit Services** (No MediatR) | Keeps use cases readable, traceable, and lightweight through standard Dependency Injection without mediator indirection. |
+| **Domain Exceptions** | **Semantic Application Exceptions** | `ValidationException`, `NotFoundException`, `ConflictException`, and `UnauthorizedException` keep business rules completely decoupled from HTTP status codes while enabling consistent API error mapping. |
+| **DTOs & Mapping** | **C# `record` DTOs + Manual Mapping** | Immutable contracts prevent over-posting (e.g., injecting roles during registration) and avoid third-party mapping overhead. |
+| **TDD & Isolation** | **xUnit + Moq (Test Doubles)** | Business logic is tested in complete isolation from SQLite, BCrypt, and JWT generation via injected interfaces (`IEquipmentRepository`, `IPasswordHasher`, `ITokenGenerator`), ensuring fast, deterministic feedback. |
 | **Security & Dependencies** | **Pinned `.NET 10` packages + BCrypt** | Resolved transitive vulnerability (`NU1903` in `Microsoft.OpenApi`) by pinning compatible `10.0.*` packages. Passwords are salted and hashed with BCrypt. |
 
 ---
