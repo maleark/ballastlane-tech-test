@@ -59,6 +59,8 @@ flowchart TB
 | **Security & Dependencies** | **Pinned `.NET 10` packages + BCrypt** | Resolved transitive vulnerability (`NU1903` in `Microsoft.OpenApi`) by pinning compatible `10.0.*` packages. Passwords are salted and hashed with BCrypt. |
 | **ADO.NET & SQL Safety** | **Parameterized `SqliteCommand` + Manual `DbDataReader`** | Every query uses bound parameters to eliminate SQL Injection risks, explicit `DBNull` handling, ISO-8601 UTC timestamps, and `await using` scopes for deterministic resource disposal. |
 | **Data Layer Testing** | **Shared In-Memory SQLite (`Mode=Memory;Cache=Shared`)** | Repository tests run against real SQLite SQL execution in memory without touching disk, verifying actual queries, constraints, and mappings fast and deterministically. |
+| **Error Handling** | **Global `ExceptionHandlingMiddleware`** | Translates semantic application exceptions into consistent JSON HTTP status codes (`400`, `401`, `404`, `409`) and hides internal stack traces on `500` errors. |
+| **Shared Local DB** | **Deterministic SQLite Path** | Both decoupled APIs resolve the same SQLite file under `LocalApplicationData` (configurable via `appsettings.json`), preventing split-database issues regardless of working directory. |
 
 ---
 
@@ -69,7 +71,24 @@ flowchart TB
 - Node.js (LTS)
 
 ### Running the Backend
-*(Commands and ports for `Auth.Api` and `Inventory.Api` will be added once configured.)*
+
+Run both APIs simultaneously (either via **Multiple Startup Projects** in Visual Studio or in two separate terminals):
+
+```bash
+# Terminal 1 — Auth API (http://localhost:5001)
+cd backend
+dotnet run --project src/Auth.Api
+```
+
+```bash
+# Terminal 2 — Inventory API (http://localhost:5002)
+cd backend
+dotnet run --project src/Inventory.Api
+```
+
+OpenAPI specification documents are available in Development mode at:
+- `http://localhost:5001/openapi/v1.json`
+- `http://localhost:5002/openapi/v1.json`
 
 ### Running Unit Tests
 ```bash

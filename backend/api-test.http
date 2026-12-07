@@ -1,0 +1,42 @@
+@authUrl = http://localhost:5001
+@inventoryUrl = http://localhost:5002
+
+### 1. Endpoint público (debe responder 200 OK sin token)
+GET {{authUrl}}/api/status/public
+
+### 2. Endpoint protegido SIN token (debe responder 401 Unauthorized)
+GET {{inventoryUrl}}/api/equipment
+
+### 3. Login con usuario demo (debe responder 200 OK y devolver el JWT)
+# @name login
+POST {{authUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@demo.com",
+  "password": "Demo123!"
+}
+
+### Captura automática del token devuelto por el paso 3
+@token = {{login.response.body.token}}
+
+### 4. Endpoint autorizado en Auth.Api (debe responder 200 OK con tus claims)
+GET {{authUrl}}/api/status/protected
+Authorization: Bearer {{token}}
+
+### 5. Listar inventario en Inventory.Api (debe responder 200 OK con los 4 equipos semilla)
+GET {{inventoryUrl}}/api/equipment
+Authorization: Bearer {{token}}
+
+### 6. Crear un equipo nuevo (debe responder 201 Created)
+POST {{inventoryUrl}}/api/equipment
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "assetTag": "LT-5001",
+  "name": "HP EliteBook 840",
+  "category": "Laptop",
+  "status": "Assigned",
+  "assignedTo": "Martin"
+}

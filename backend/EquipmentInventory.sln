@@ -31,6 +31,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "UnitTests", "UnitTests", "{
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EquipmentInventory.UnitTests", "test\UnitTests\EquipmentInventory.UnitTests.csproj", "{C2525E17-3972-4A89-A471-72D7A9E44947}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "NewFolder1", "NewFolder1", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -130,5 +132,9 @@ Global
 		{7C133862-4A7A-45B5-84B2-63AA4EDD7723} = {D7843F83-C389-B694-E73F-094D2A0D209B}
 		{AFAE3F01-5C40-22B5-606D-A848A5891B0A} = {0C88DD14-F956-CE84-757C-A364CCF449FC}
 		{C2525E17-3972-4A89-A471-72D7A9E44947} = {AFAE3F01-5C40-22B5-606D-A848A5891B0A}
+		{02EA681E-C7D8-13C7-8484-4AC65E1B71E8} = {AFAE3F01-5C40-22B5-606D-A848A5891B0A}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {B3668B0D-6FC9-4E54-8856-2ED21455A8BD}
 	EndGlobalSection
 EndGlobal
