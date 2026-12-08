@@ -1,9 +1,14 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, ValidatorFn } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { EquipmentService } from '../../services/equipment.service';
 import { Equipment, EquipmentPayload, EquipmentStatus } from '../../models/equipment.model';
+
+const requiredTrimmed: ValidatorFn = (control) =>
+  typeof control.value === 'string' && control.value.trim().length > 0
+    ? null
+    : { required: true };
 
 @Component({
   selector: 'app-inventory',
@@ -44,13 +49,23 @@ export class Inventory implements OnInit {
     });
   });
 
-  readonly form = this.fb.nonNullable.group({
-    assetTag: ['', Validators.required],
-    name: ['', Validators.required],
-    category: ['', Validators.required],
-    status: ['Available' as EquipmentStatus, Validators.required],
-    assignedTo: [''],
-  });
+  readonly form = this.fb.nonNullable.group(
+    {
+      assetTag: ['', requiredTrimmed],
+      name: ['', requiredTrimmed],
+      category: ['', requiredTrimmed],
+      status: ['Available' as EquipmentStatus, requiredTrimmed],
+      assignedTo: [''],
+    },
+    {
+      validators: (form) => {
+        const assignedTo = (form.get('assignedTo')?.value as string | undefined) ?? '';
+        return form.get('status')?.value === 'Assigned' && assignedTo.trim().length === 0
+          ? { assignedToRequired: true }
+          : null;
+      },
+    },
+  );
 
   ngOnInit(): void {
     this.loadItems();
@@ -74,6 +89,11 @@ export class Inventory implements OnInit {
   onSubmit(): void {
     this.errorMessage.set(null);
     this.feedbackMessage.set(null);
+
+    if (this.form.hasError('assignedToRequired')) {
+      this.errorMessage.set("Assigned To is required when status is 'Assigned'.");
+      return;
+    }
 
     if (this.form.invalid) {
       this.errorMessage.set('Asset Tag, Name, Category, and Status are required.');

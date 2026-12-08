@@ -62,6 +62,19 @@ flowchart TB
 | **Error Handling** | **Global `ExceptionHandlingMiddleware`** | Translates semantic application exceptions into consistent JSON HTTP status codes (`400`, `401`, `404`, `409`) and hides internal stack traces on `500` errors. |
 | **Shared Local DB** | **Deterministic SQLite Path** | Both decoupled APIs resolve the same SQLite file under `LocalApplicationData` (configurable via `appsettings.json`), preventing split-database issues regardless of working directory. |
 | **Frontend Stack** | **Angular (Standalone + TypeScript)** | Strong compile-time typing aligned with backend DTOs, native Dependency Injection, functional `HttpInterceptor` for automatic Bearer JWT attachment, and route guards for clean access control. |
+### AI-Assisted Code Review & Hardening Triage
+
+After merging the Angular 20 frontend into `main`, a read-only code review was performed on a dedicated hardening branch using an AI coding agent. Findings were triaged based on the local demo scope:
+
+**Implemented Improvements (Medium Priority):**
+- **Whitespace Validation (`requiredTrimmed`):** Added a custom Angular `ValidatorFn` in `inventory.ts` so whitespace-only values are rejected on the client before triggering unnecessary HTTP requests (while keeping backend validation as the final source of truth).
+- **Conditional Cross-Field Validation:** Added a `FormGroup`-level validator requiring a non-blank `Assigned To` value whenever `Status` is set to `Assigned`, displaying an immediate validation message and avoiding manual `valueChanges` subscriptions.
+- **Automated Frontend Test Suite (8/8 Passing):** Replaced stale placeholder specs (`app.spec.ts`, `login.spec.ts`, `inventory.spec.ts`) with isolated unit tests using mocked `HttpClient` and router providers to verify component rendering, login flows, and the new form validation rules.
+
+**Production Hardening (Intentionally Deferred for Local Demo):**
+- **Externalized JWT Secret:** Demo signing keys are stored in `appsettings.json` so evaluators can run both APIs immediately without manual setup; in production, secrets should be injected via environment variables or a secret manager (e.g., Azure Key Vault) and rotated.
+- **Environment-Gated Seeding:** `DatabaseInitializer` seeds the demo admin (`admin@demo.com`) when the table is empty for turnkey evaluation; in production, demo seeding must be restricted to `IsDevelopment()` or disabled.
+- **Environment-Specific API URLs:** `api.config.ts` targets `localhost:5001` and `localhost:5002` for local execution; deployed environments should use Angular `environment.ts` file replacements or runtime configuration.
 
 ---
 
@@ -91,10 +104,18 @@ OpenAPI specification documents are available in Development mode at:
 - `http://localhost:5001/openapi/v1.json`
 - `http://localhost:5002/openapi/v1.json`
 
-### Running Unit Tests
+### Running Automated Tests
+
+**Backend (.NET 10 — xUnit + Moq + In-Memory SQLite, 17 tests):**
 ```bash
 cd backend
 dotnet test
+```
+
+**Frontend (Angular 20 — Jasmine + Karma Headless, 8 tests):**
+```bash
+cd frontend
+npx ng test --watch=false --browsers=ChromeHeadless
 ```
 
 ### Running the Frontend (Angular)
