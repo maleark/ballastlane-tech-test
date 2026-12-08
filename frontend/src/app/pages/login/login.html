@@ -1,0 +1,62 @@
+<main class="auth-wrapper">
+  <section class="auth-card">
+    <header class="auth-header">
+      <h1>IT Equipment Inventory</h1>
+      <p>{{ isRegisterMode() ? 'Create a new account' : 'Sign in to manage assets' }}</p>
+    </header>
+
+    <div class="demo-box">
+      <div>
+        <strong>Demo credentials:</strong>
+        <code>admin&#64;demo.com</code> / <code>Demo123!</code>
+      </div>
+      <button type="button" class="btn-link" (click)="fillDemo()">Use demo</button>
+    </div>
+
+    @if (errorMessage()) {
+      <div class="alert alert-error">{{ errorMessage() }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="auth-form">
+      @if (isRegisterMode()) {
+        <label class="field">
+          <span>Username</span>
+          <input type="text" formControlName="username" placeholder="e.g. martin" />
+        </label>
+      }
+
+      <label class="field">
+        <span>Email</span>
+        <input type="email" formControlName="email" placeholder="name&#64;company.com" />
+      </label>
+
+      <label class="field">
+        <span>Password</span>
+        <input type="password" formControlName="password" placeholder="Min. 6 characters" />
+      </label>
+
+      <button type="submit" class="btn-primary" [disabled]="loading()">
+        {{ loading() ? 'Please wait...' : isRegisterMode() ? 'Register' : 'Sign In' }}
+      </button>
+    </form>
+
+    <footer class="auth-footer">
+      <button type="button" class="btn-link" (click)="toggleMode()">
+        {{ isRegisterMode() ? 'Already have an account? Sign in' : 'Need an account? Register' }}
+      </button>
+
+      <hr />
+
+      <div class="public-check">
+        <button type="button" class="btn-secondary" (click)="checkPublicEndpoint()">
+          Test Non-Authorized Endpoint
+        </button>
+        @if (publicStatus()) {
+          <p class="status-ok">
+            <strong>{{ publicStatus()!.access }}:</strong> {{ publicStatus()!.message }}
+          </p>
+        }
+      </div>
+    </footer>
+  </section>
+</main>

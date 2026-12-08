@@ -1,0 +1,143 @@
+<header class="topbar">
+  <div class="topbar-inner">
+    <div>
+      <h1>IT Equipment Inventory</h1>
+      <span class="user-badge">
+        {{ authService.session()?.username }} ({{ authService.session()?.role }})
+      </span>
+    </div>
+
+    <div class="topbar-actions">
+      <button type="button" class="btn-outline" (click)="testProtectedEndpoint()">
+        Verify Authorized API
+      </button>
+      <button type="button" class="btn-danger" (click)="logout()">Logout</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  @if (feedbackMessage()) {
+    <div class="alert alert-success">{{ feedbackMessage() }}</div>
+  }
+  @if (errorMessage()) {
+    <div class="alert alert-error">{{ errorMessage() }}</div>
+  }
+
+  <div class="grid">
+    <section class="card">
+      <h2>{{ editingId() ? 'Edit Equipment' : 'Add Equipment' }}</h2>
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-stack">
+        <label class="field">
+          <span>Asset Tag *</span>
+          <input type="text" formControlName="assetTag" placeholder="e.g. LT-1005" />
+        </label>
+
+        <label class="field">
+          <span>Name *</span>
+          <input type="text" formControlName="name" placeholder="e.g. MacBook Air M3" />
+        </label>
+
+        <label class="field">
+          <span>Category *</span>
+          <input type="text" formControlName="category" placeholder="Laptop, Monitor, Accessory" />
+        </label>
+
+        <label class="field">
+          <span>Status *</span>
+          <select formControlName="status">
+            @for (st of statuses; track st) {
+              <option [value]="st">{{ st }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Assigned To {{ form.controls.status.value === 'Assigned' ? '*' : '(optional)' }}</span>
+          <input type="text" formControlName="assignedTo" placeholder="Employee full name" />
+        </label>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary" [disabled]="saving()">
+            {{ saving() ? 'Saving...' : editingId() ? 'Update Asset' : 'Create Asset' }}
+          </button>
+          @if (editingId()) {
+            <button type="button" class="btn-outline" (click)="cancelEdit()">Cancel</button>
+          }
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="list-header">
+        <h2>Assets ({{ filteredItems().length }})</h2>
+        <div class="filters">
+          <input
+            type="search"
+            placeholder="Search tag, name, assignee..."
+            [value]="searchTerm()"
+            (input)="searchTerm.set($any($event.target).value)"
+          />
+          <select
+            [value]="statusFilter()"
+            (change)="statusFilter.set($any($event.target).value)"
+          >
+            <option value="ALL">All statuses</option>
+            @for (st of statuses; track st) {
+              <option [value]="st">{{ st }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      @if (loading()) {
+        <p class="muted">Loading inventory...</p>
+      } @else if (filteredItems().length === 0) {
+        <p class="muted">No equipment items found.</p>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tag</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Status</th>
+                <th>Assigned To</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of filteredItems(); track item.id) {
+                <tr>
+                  <td><code>{{ item.assetTag }}</code></td>
+                  <td>{{ item.name }}</td>
+                  <td>{{ item.category }}</td>
+                  <td>
+                    <span class="badge badge-{{ item.status.toLowerCase() }}">
+                      {{ item.status }}
+                    </span>
+                  </td>
+                  <td>{{ item.assignedTo ?? '—' }}</td>
+                  <td class="row-actions">
+                    <button type="button" class="btn-small" (click)="startEdit(item)">
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      class="btn-small btn-danger-outline"
+                      (click)="deleteItem(item)"
+                    >
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  </div>
+</main>

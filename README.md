@@ -61,6 +61,7 @@ flowchart TB
 | **Data Layer Testing** | **Shared In-Memory SQLite (`Mode=Memory;Cache=Shared`)** | Repository tests run against real SQLite SQL execution in memory without touching disk, verifying actual queries, constraints, and mappings fast and deterministically. |
 | **Error Handling** | **Global `ExceptionHandlingMiddleware`** | Translates semantic application exceptions into consistent JSON HTTP status codes (`400`, `401`, `404`, `409`) and hides internal stack traces on `500` errors. |
 | **Shared Local DB** | **Deterministic SQLite Path** | Both decoupled APIs resolve the same SQLite file under `LocalApplicationData` (configurable via `appsettings.json`), preventing split-database issues regardless of working directory. |
+| **Frontend Stack** | **Angular (Standalone + TypeScript)** | Strong compile-time typing aligned with backend DTOs, native Dependency Injection, functional `HttpInterceptor` for automatic Bearer JWT attachment, and route guards for clean access control. |
 
 ---
 
@@ -95,6 +96,14 @@ OpenAPI specification documents are available in Development mode at:
 cd backend
 dotnet test
 ```
+
+### Running the Frontend (Angular)
+```bash
+cd frontend
+npm install
+npm start
+```
+The web application will be available at `http://localhost:4200`.
 
 ### Demo Credentials & Seeded Data
 On first startup, `DatabaseInitializer` automatically creates the SQLite schema and seeds sample data if the tables are empty:
