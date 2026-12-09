@@ -2,7 +2,7 @@
 
 ## 1. Project Overview & User Story
 
-This project is a full-stack IT Equipment Inventory management system built with **.NET 10 (ASP.NET Core Web API)** and a modern frontend, following **Clean Architecture** principles and **Test-Driven Development (TDD)** without using Entity Framework, Dapper, or MediatR.
+This project is a full-stack IT Equipment Inventory management system built with **.NET 10 (ASP.NET Core Web API)** and an **Angular 20** frontend, following **Clean Architecture** principles and **Test-Driven Development (TDD)** without using Entity Framework, Dapper, or MediatR.
 
 ### User Story
 > **As an** authenticated IT administrator,  
@@ -23,7 +23,7 @@ The backend follows **Clean Architecture** (Dependency Rule: inner layers have z
 
 ```mermaid
 flowchart TB
-    FE[Frontend SPA] -->|Register / Login / Public & Protected Status| AUTH[Auth.Api]
+    FE[Angular 20 SPA] -->|Register / Login / Public & Protected Status| AUTH[Auth.Api]
     FE -->|CRUD Operations + Bearer JWT| INV[Inventory.Api]
 
     AUTH --> APP[Application Layer<br/>Services, Validations, DTOs, Interfaces]
@@ -41,7 +41,7 @@ flowchart TB
 - `/README.md` — Project overview, thought process, architecture, and setup guide.
 - `/GENAI.md` — Generative AI task management API exercise and critical code review.
 - `/backend/` — `.NET 10` solution (`Domain`, `Application`, `Infrastructure`, `Auth.Api`, `Inventory.Api`, `UnitTests`).
-- `/frontend/` — Responsive web client *(in progress)*.
+- `/frontend/` — Angular 20 SPA (Standalone Components, Signals, Reactive Forms, JWT interceptor & route guard).
 
 ---
 
@@ -62,6 +62,7 @@ flowchart TB
 | **Error Handling** | **Global `ExceptionHandlingMiddleware`** | Translates semantic application exceptions into consistent JSON HTTP status codes (`400`, `401`, `404`, `409`) and hides internal stack traces on `500` errors. |
 | **Shared Local DB** | **Deterministic SQLite Path** | Both decoupled APIs resolve the same SQLite file under `LocalApplicationData` (configurable via `appsettings.json`), preventing split-database issues regardless of working directory. |
 | **Frontend Stack** | **Angular (Standalone + TypeScript)** | Strong compile-time typing aligned with backend DTOs, native Dependency Injection, functional `HttpInterceptor` for automatic Bearer JWT attachment, and route guards for clean access control. |
+
 ### AI-Assisted Code Review & Hardening Triage
 
 After merging the Angular 20 frontend into `main`, a read-only code review was performed on a dedicated hardening branch using an AI coding agent. Findings were triaged based on the local demo scope:
@@ -78,7 +79,7 @@ After merging the Angular 20 frontend into `main`, a read-only code review was p
 
 ---
 
-## 4. Getting Started *(To be completed as layers are built)*
+## 4. Getting Started
 
 ### Prerequisites
 - .NET 10 SDK
@@ -104,7 +105,22 @@ OpenAPI specification documents are available in Development mode at:
 - `http://localhost:5001/openapi/v1.json`
 - `http://localhost:5002/openapi/v1.json`
 
-### Running Automated Tests
+### Running the Frontend (Angular 20)
+
+```bash
+cd frontend
+npm install
+npm start
+```
+
+The web application will be available at `http://localhost:4200`.
+
+### Demo Credentials & Seeded Data
+On first startup, `DatabaseInitializer` automatically creates the SQLite schema and seeds sample data if the tables are empty:
+- **Demo Admin User:** `admin@demo.com` / `Demo123!`
+- **Seeded Equipment:** 4 IT assets (`LT-1001`, `LT-1002`, `MN-2001`, `DK-3001`) across `Available`, `Assigned`, and `Maintenance` states.
+
+### Running Automated Tests (25 Passing)
 
 **Backend (.NET 10 — xUnit + Moq + In-Memory SQLite, 17 tests):**
 ```bash
@@ -118,18 +134,6 @@ cd frontend
 npx ng test --watch=false --browsers=ChromeHeadless
 ```
 
-### Running the Frontend (Angular)
-```bash
-cd frontend
-npm install
-npm start
-```
-The web application will be available at `http://localhost:4200`.
-
-### Demo Credentials & Seeded Data
-On first startup, `DatabaseInitializer` automatically creates the SQLite schema and seeds sample data if the tables are empty:
-- **Demo Admin User:** `admin@demo.com` / `Demo123!`
-- **Seeded Equipment:** 4 IT assets (`LT-1001`, `LT-1002`, `MN-2001`, `DK-3001`) across `Available`, `Assigned`, and `Maintenance` states.
 ---
 
 ## 5. Generative AI Exercise

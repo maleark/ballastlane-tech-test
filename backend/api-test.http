@@ -39,4 +39,77 @@ Content-Type: application/json
   "category": "Laptop",
   "status": "Assigned",
   "assignedTo": "Martin"
+}@authUrl = http://localhost:5001/api
+@inventoryUrl = http://localhost:5002/api
+
+# Paste the JWT returned by step 3 here when using Visual Studio HTTP Editor
+@token = REPLACE_WITH_JWT_FROM_LOGIN
+@equipmentId = REPLACE_WITH_EQUIPMENT_GUID
+
+### 1. Public Status Endpoint (No Auth Required) — Expect 200 OK
+GET {{authUrl}}/status/public
+Accept: application/json
+
+### 2. Protected Status Endpoint Without Token — Expect 401 Unauthorized
+GET {{authUrl}}/status/protected
+Accept: application/json
+
+### 3. Login with Seeded Demo Admin — Expect 200 OK (Copy "token" from response)
+# @name login
+POST {{authUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@demo.com",
+  "password": "Demo123!"
 }
+
+### 4. Register a New User — Expect 201 Created (or 409 Conflict if email exists)
+POST {{authUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "username": "qa_reviewer",
+  "email": "reviewer@demo.com",
+  "password": "Password123!"
+}
+
+### 5. Protected Status Endpoint With Bearer Token — Expect 200 OK
+GET {{authUrl}}/status/protected
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### 6. List All Equipment — Expect 200 OK
+GET {{inventoryUrl}}/equipment
+Authorization: Bearer {{token}}
+Accept: application/json
+
+### 7. Create Equipment — Expect 201 Created
+POST {{inventoryUrl}}/equipment
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "assetTag": "LT-9001",
+  "name": "ThinkPad X1 Carbon",
+  "category": "Laptop",
+  "status": "Available",
+  "assignedTo": null
+}
+
+### 8. Update Equipment — Expect 200 OK (Set @equipmentId first)
+PUT {{inventoryUrl}}/equipment/{{equipmentId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "assetTag": "LT-9001",
+  "name": "ThinkPad X1 Carbon Gen 12",
+  "category": "Laptop",
+  "status": "Assigned",
+  "assignedTo": "Jane Doe"
+}
+
+### 9. Delete Equipment — Expect 204 No Content (Set @equipmentId first)
+DELETE {{inventoryUrl}}/equipment/{{equipmentId}}
+Authorization: Bearer {{token}}
